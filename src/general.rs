@@ -193,7 +193,7 @@ impl ConfigsPatch {
             if let Some(old_value) = (old.0).0.remove(&key) {
                 let patch = ConfigPatch::diff(old_value, new_value)
                     .with_context(|| {
-                        format!("error diffing config for {}", key)
+                        format!("error diffing config for `{key}`")
                     })?;
                 if !patch.is_empty() {
                     changed.insert(key, patch);

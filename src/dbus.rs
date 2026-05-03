@@ -17,7 +17,7 @@ impl DBus {
             None::<&gio::Cancellable>,
         )
         .with_context(|| {
-            format!("error creating dbus proxy for {}", destination)
+            format!("error creating dbus proxy for `{}`", destination)
         })?;
         Ok(Self { proxy })
     }

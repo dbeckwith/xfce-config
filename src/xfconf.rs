@@ -133,7 +133,7 @@ impl Channels {
                     })
                 })
                 .with_context(|| {
-                    format!("unknown value type {}", variant.type_().as_str())
+                    format!("unknown value type `{}`", variant.type_().as_str())
                 })
                 .and_then(std::convert::identity)
         }
@@ -150,7 +150,7 @@ impl Channels {
                 .or_else(|| variant.get::<String>().map(TypedValue::String))
                 .with_context(|| {
                     format!(
-                        "unknown array value type {}",
+                        "unknown array value type `{}`",
                         variant.type_().as_str()
                     )
                 })
@@ -158,7 +158,7 @@ impl Channels {
 
         channels
             .array_iter_str()
-            .context("error reading iterating channels")?
+            .context("error iterating channels")?
             .map(|name| {
                 let name = name.to_owned();
                 let flattened_props = dbus
@@ -172,10 +172,16 @@ impl Channels {
                             .context("error getting prop entry")?;
                         let path = entry.key();
                         let value = entry.value();
-                        let value = value_from_variant(value)?;
+                        let value =
+                            value_from_variant(value).with_context(|| {
+                                format!("error getting prop value for `{path}`")
+                            })?;
                         Ok((path.clone(), value))
                     })
-                    .collect::<Result<Vec<_>>>()?;
+                    .collect::<Result<Vec<_>>>()
+                    .with_context(|| {
+                        format!("error getting values for channel `{name}`")
+                    })?;
                 let mut props = Properties::default();
                 for (path, value) in flattened_props {
                     let path_len = path.matches('/').count();

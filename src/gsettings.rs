@@ -50,7 +50,7 @@ impl Schemas {
             .keys()
             .map(|schema_id| {
                 Schema::load(schema_id.clone()).with_context(|| {
-                    format!("error loading schema {}", schema_id)
+                    format!("error loading schema `{}`", schema_id)
                 })
             })
             .collect::<Result<IdMap<_>>>()?;
@@ -245,7 +245,8 @@ impl<'a, 'b> SchemaApplier<'a, 'b> {
         if !self.applier.dry_run {
             self.settings.set_value(key, &value.0).with_context(|| {
                 format!(
-                    "error setting gsettings value for schema {} and key {}",
+                    "error setting gsettings value for schema `{}` and key \
+                     `{}`",
                     self.id, key
                 )
             })?;
