@@ -63,8 +63,12 @@ struct Value {
 #[serde(tag = "type", content = "value", rename_all = "kebab-case")]
 enum TypedValue {
     Bool(bool),
+    Int16(i16),
+    Uint16(u16),
     Int(i32),
     Uint(u32),
+    Int64(i64),
+    Uint64(u64),
     Double(f64),
     String(String),
     Array(Vec<Value>),
@@ -112,8 +116,12 @@ impl Channels {
             variant
                 .get::<bool>()
                 .map(TypedValue::Bool)
+                .or_else(|| variant.get::<i16>().map(TypedValue::Int16))
+                .or_else(|| variant.get::<u16>().map(TypedValue::Uint16))
                 .or_else(|| variant.get::<i32>().map(TypedValue::Int))
                 .or_else(|| variant.get::<u32>().map(TypedValue::Uint))
+                .or_else(|| variant.get::<i64>().map(TypedValue::Int64))
+                .or_else(|| variant.get::<u64>().map(TypedValue::Uint64))
                 .or_else(|| variant.get::<f64>().map(TypedValue::Double))
                 .or_else(|| variant.get::<String>().map(TypedValue::String))
                 .map(Ok)
@@ -144,8 +152,12 @@ impl Channels {
             variant
                 .get::<bool>()
                 .map(TypedValue::Bool)
+                .or_else(|| variant.get::<i16>().map(TypedValue::Int16))
+                .or_else(|| variant.get::<u16>().map(TypedValue::Uint16))
                 .or_else(|| variant.get::<i32>().map(TypedValue::Int))
                 .or_else(|| variant.get::<u32>().map(TypedValue::Uint))
+                .or_else(|| variant.get::<i64>().map(TypedValue::Int64))
+                .or_else(|| variant.get::<u64>().map(TypedValue::Uint64))
                 .or_else(|| variant.get::<f64>().map(TypedValue::Double))
                 .or_else(|| variant.get::<String>().map(TypedValue::String))
                 .with_context(|| {
@@ -598,8 +610,12 @@ impl ValuePatch {
 #[serde(tag = "type", content = "value", rename_all = "kebab-case")]
 enum TypedValuePatch {
     Bool(SimplePatch<bool>),
+    Int16(SimplePatch<i16>),
+    Uint16(SimplePatch<u16>),
     Int(SimplePatch<i32>),
     Uint(SimplePatch<u32>),
+    Int64(SimplePatch<i64>),
+    Uint64(SimplePatch<u64>),
     Double(SimplePatch<f64>),
     String(SimplePatch<String>),
     Array(SimplePatch<Vec<Value>>),
@@ -613,11 +629,23 @@ impl TypedValuePatch {
             (TypedValue::Bool(old_bool), TypedValue::Bool(new_bool)) => {
                 Self::Bool(SimplePatch::diff(old_bool, new_bool))
             },
+            (TypedValue::Int16(old_int), TypedValue::Int16(new_int)) => {
+                Self::Int16(SimplePatch::diff(old_int, new_int))
+            },
+            (TypedValue::Uint16(old_uint), TypedValue::Uint16(new_uint)) => {
+                Self::Uint16(SimplePatch::diff(old_uint, new_uint))
+            },
             (TypedValue::Int(old_int), TypedValue::Int(new_int)) => {
                 Self::Int(SimplePatch::diff(old_int, new_int))
             },
             (TypedValue::Uint(old_uint), TypedValue::Uint(new_uint)) => {
                 Self::Uint(SimplePatch::diff(old_uint, new_uint))
+            },
+            (TypedValue::Int64(old_int), TypedValue::Int64(new_int)) => {
+                Self::Int64(SimplePatch::diff(old_int, new_int))
+            },
+            (TypedValue::Uint64(old_uint), TypedValue::Uint64(new_uint)) => {
+                Self::Uint64(SimplePatch::diff(old_uint, new_uint))
             },
             (
                 TypedValue::Double(old_double),
@@ -638,8 +666,12 @@ impl TypedValuePatch {
     fn is_empty(&self) -> bool {
         match self {
             Self::Bool(patch) => patch.is_empty(),
+            Self::Int16(patch) => patch.is_empty(),
+            Self::Uint16(patch) => patch.is_empty(),
             Self::Int(patch) => patch.is_empty(),
             Self::Uint(patch) => patch.is_empty(),
+            Self::Int64(patch) => patch.is_empty(),
+            Self::Uint64(patch) => patch.is_empty(),
             Self::Double(patch) => patch.is_empty(),
             Self::String(patch) => patch.is_empty(),
             Self::Array(patch) => patch.is_empty(),
@@ -759,11 +791,27 @@ impl<'a> Applier<'a> {
         self.set(path, glib::variant::ToVariant::to_variant(&b))
     }
 
+    fn set_int16(&mut self, path: &ApplyPath, n: i16) -> Result<()> {
+        self.set(path, glib::variant::ToVariant::to_variant(&n))
+    }
+
+    fn set_uint16(&mut self, path: &ApplyPath, n: u16) -> Result<()> {
+        self.set(path, glib::variant::ToVariant::to_variant(&n))
+    }
+
     fn set_int(&mut self, path: &ApplyPath, n: i32) -> Result<()> {
         self.set(path, glib::variant::ToVariant::to_variant(&n))
     }
 
     fn set_uint(&mut self, path: &ApplyPath, n: u32) -> Result<()> {
+        self.set(path, glib::variant::ToVariant::to_variant(&n))
+    }
+
+    fn set_int64(&mut self, path: &ApplyPath, n: i64) -> Result<()> {
+        self.set(path, glib::variant::ToVariant::to_variant(&n))
+    }
+
+    fn set_uint64(&mut self, path: &ApplyPath, n: u64) -> Result<()> {
         self.set(path, glib::variant::ToVariant::to_variant(&n))
     }
 
@@ -785,10 +833,22 @@ impl<'a> Applier<'a> {
                         TypedValue::Bool(b) => {
                             Ok(glib::variant::ToVariant::to_variant(&b))
                         },
+                        TypedValue::Int16(n) => {
+                            Ok(glib::variant::ToVariant::to_variant(&n))
+                        },
+                        TypedValue::Uint16(n) => {
+                            Ok(glib::variant::ToVariant::to_variant(&n))
+                        },
                         TypedValue::Int(n) => {
                             Ok(glib::variant::ToVariant::to_variant(&n))
                         },
                         TypedValue::Uint(n) => {
+                            Ok(glib::variant::ToVariant::to_variant(&n))
+                        },
+                        TypedValue::Int64(n) => {
+                            Ok(glib::variant::ToVariant::to_variant(&n))
+                        },
+                        TypedValue::Uint64(n) => {
                             Ok(glib::variant::ToVariant::to_variant(&n))
                         },
                         TypedValue::Double(f) => {
@@ -892,8 +952,12 @@ impl TypedValue {
     fn apply(self, applier: &mut Applier<'_>, path: &ApplyPath) -> Result<()> {
         match self {
             Self::Bool(value) => applier.set_bool(path, value),
+            Self::Int16(value) => applier.set_int16(path, value),
+            Self::Uint16(value) => applier.set_uint16(path, value),
             Self::Int(value) => applier.set_int(path, value),
             Self::Uint(value) => applier.set_uint(path, value),
+            Self::Int64(value) => applier.set_int64(path, value),
+            Self::Uint64(value) => applier.set_uint64(path, value),
             Self::Double(value) => applier.set_double(path, value),
             Self::String(value) => applier.set_string(path, value),
             Self::Array(value) => applier.set_array(path, value),
@@ -944,8 +1008,12 @@ impl TypedValuePatch {
     fn apply(self, applier: &mut Applier<'_>, path: &ApplyPath) -> Result<()> {
         match self {
             Self::Bool(value_patch) => value_patch.apply(applier, path),
+            Self::Int16(value_patch) => value_patch.apply(applier, path),
+            Self::Uint16(value_patch) => value_patch.apply(applier, path),
             Self::Int(value_patch) => value_patch.apply(applier, path),
             Self::Uint(value_patch) => value_patch.apply(applier, path),
+            Self::Int64(value_patch) => value_patch.apply(applier, path),
+            Self::Uint64(value_patch) => value_patch.apply(applier, path),
             Self::Double(value_patch) => value_patch.apply(applier, path),
             Self::String(value_patch) => value_patch.apply(applier, path),
             Self::Array(value_patch) => value_patch.apply(applier, path),
@@ -973,8 +1041,12 @@ macro_rules! impl_simple_patch_apply {
     };
 }
 impl_simple_patch_apply!(bool, set_bool);
+impl_simple_patch_apply!(i16, set_int16);
+impl_simple_patch_apply!(u16, set_uint16);
 impl_simple_patch_apply!(i32, set_int);
 impl_simple_patch_apply!(u32, set_uint);
+impl_simple_patch_apply!(i64, set_int64);
+impl_simple_patch_apply!(u64, set_uint64);
 impl_simple_patch_apply!(f64, set_double);
 impl_simple_patch_apply!(String, set_string);
 impl_simple_patch_apply!(Vec<Value>, set_array);
