@@ -997,7 +997,7 @@ dependencies = [
 
 [[package]]
 name = "xfce-config"
-version = "0.4.6"
+version = "0.4.7"
 dependencies = [
  "anyhow",
  "cfg-if 1.0.4",
