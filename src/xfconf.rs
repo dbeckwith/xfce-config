@@ -500,12 +500,11 @@ impl ClearPath {
         {
             return None;
         }
-        if self.props.value_changed {
-            if let PropertiesCtx::Value(old_ctx, new_ctx) = ctx {
-                if old_ctx.value == new_ctx.value {
-                    return None;
-                }
-            }
+        if self.props.value_changed
+            && let PropertiesCtx::Value(old_ctx, new_ctx) = ctx
+            && old_ctx.value == new_ctx.value
+        {
+            return None;
         }
         if let Some(prefix) = &self.props.prefix {
             Some(Box::new(move |key| key.starts_with(prefix.as_str())))
