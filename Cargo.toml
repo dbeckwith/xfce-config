@@ -11,15 +11,15 @@ authors = ["Daniel Beckwith <djbsnx@gmail.com>"]
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.99"
-cfg-if = "1.0.3"
-chrono = "0.4.41"
+anyhow = "1.0.105"
+cfg-if = "1.0.5"
+chrono = "0.4.46"
 dirs2 = "3.0.1"
-gio = "0.21.1"
-glib = "0.21.1"
+gio = "0.22.11"
+glib = "0.22.11"
 im = "15.1.0"
-serde = { version = "1.0.219", features = ["derive"] }
-serde_json = "1.0.143"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 structopt = "0.3.26"
 
 [dev-dependencies]
